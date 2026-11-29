@@ -843,7 +843,7 @@ pip install -r requirements.txt
 | Retreino com nomes finais | não feito: usamos os checkpoints dos treinos com a receita final (reproduzem os mesmos resultados) |
 | **Avaliação única no teste** (acurácia, F1 macro, métricas por classe, matrizes, 6 erros) | **feita** (seção 7.5) |
 | Artigo ABNT (`docs/artigo.pdf`, 10 páginas) | **versão completa gerada** (`python src/graficos_artigo.py` e `python src/gerar_artigo.py`); falta a revisão final do grupo e o envio no AVA |
-| Pitch (`docs/pitch.pdf`) | a fazer |
+| Pitch (`docs/pitch.pdf`) | slides prontos (20, para cerca de 20 min, com seção de comparação SE/CBAM), gerados por `src/gerar_pitch.py`; roteiro em `docs/pitch_roteiro.md`; falta o ensaio do grupo |
 | Acompanhamento (já apresentado) | [`docs/acompanhamento.pdf`](docs/acompanhamento.pdf) (documento, sem o teste, como entregue) e [`docs/acompanhamento_slides.pdf`](docs/acompanhamento_slides.pdf) (slides) |
 | `docs/README.pdf` | versão em PDF do README feita **antes** da avaliação no teste; o `README.md` é a versão atual |
 | Modelos em armazenamento externo com link (checkpoints: 5,5 GB de CNNs e 1,2 GB de MLPs) | a fazer |
