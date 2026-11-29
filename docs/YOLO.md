@@ -119,7 +119,7 @@ O YOLO errou **11 das 1.050 imagens de validação** (matriz em `resultados/figu
 - **Uma execução** (semente 42). Não há desvio entre execuções.
 - **Seleção na validação:** o `best.pt` é a época de maior acurácia de validação. Como a acurácia oscila entre 0,980 e 0,9895 a partir da época 19, o valor de 0,9895 é o topo dessa faixa e fica **ligeiramente otimista** (da ordem de meio ponto).
 - A comparação com as CNNs é entre **receitas diferentes** e não prova que a arquitetura do YOLO é melhor.
-- O **teste não foi usado**. A avaliação final no teste, única, vem depois, junto com a das demais CNNs escolhidas.
+- Nas seções acima o **teste não foi usado**. A avaliação no teste foi feita **uma única vez** depois, junto com a das seis execuções finais: F1 macro e acurácia **0,9800** (21 erros em 1.051 imagens), contra 0,9562 da VGG16-256 (CNN obrigatória de maior F1 de validação, 46 erros). Detalhes na seção 13.1 do `README.md` e em `resultados/yolo/yolo_cls_256_teste_*`.
 - O otimizador efetivo não ficou registrado no log guardado.
 - A generalização para novas regiões, sensores e condições de captura não foi medida.
 

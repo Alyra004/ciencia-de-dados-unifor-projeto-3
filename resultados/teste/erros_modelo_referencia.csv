@@ -1,0 +1,7 @@
+modelo,caminho_relativo,classe_real,classe_prevista,confianca
+VGG16-256,dados/raw/NWPU-RESISC45/airport/airport_100.jpg,airport,circular_farmland,0.9966936
+VGG16-256,dados/raw/NWPU-RESISC45/harbor/harbor_668.jpg,harbor,beach,0.99198544
+VGG16-256,dados/raw/NWPU-RESISC45/forest/forest_329.jpg,forest,harbor,0.98489594
+VGG16-256,dados/raw/NWPU-RESISC45/mountain/mountain_596.jpg,mountain,desert,0.97202545
+VGG16-256,dados/raw/NWPU-RESISC45/river/river_118.jpg,river,forest,0.9638792
+VGG16-256,dados/raw/NWPU-RESISC45/forest/forest_278.jpg,forest,mountain,0.93159586

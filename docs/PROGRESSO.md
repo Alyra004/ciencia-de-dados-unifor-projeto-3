@@ -2,7 +2,7 @@
 
 Este documento registra o estado do projeto, o que falta e como retomar de onde paramos. Os detalhes de cada parte estão em `docs/MLP.md`, `docs/CNN.md` e `docs/YOLO.md`.
 
-> Todos os números são da **validação**, de **uma execução por modelo**. O **teste não foi usado** em nenhum treino nem em nenhuma escolha.
+> Os números das seções 1 e 2 são da **validação**, de **uma execução por modelo**. O **teste foi avaliado uma única vez** (seção 1a), depois de congelar as escolhas; nenhum treino nem escolha usou o teste.
 
 ---
 
@@ -25,6 +25,22 @@ Melhor modelo de cada família (validação):
 | MLP | MLP-B, 128, aumento leve, Optuna | 0,7000 | 0,7067 |
 
 **Hardware:** MLPs, CNNs e YOLO foram treinados na **mesma GPU A100 (40 GB) do Google Colab**, como o PDF pede para a comparação de custo. As MLPs foram feitas primeiro no Mac (MPS) e refeitas na A100; os resultados do Mac foram substituídos (continuam no histórico do git) e a comparação está na seção 11 do `docs/MLP.md`.
+
+---
+
+## 1a. Avaliação no teste (feita uma única vez)
+
+| Execução | Acurácia | F1 macro (teste) | F1 macro (validação) |
+|---|---|---|---|
+| MLP-A-128 | 0,6832 | 0,6779 | 0,6818 |
+| MLP-B-128 | 0,6689 | 0,6616 | 0,7000 |
+| ResNet18-128 | 0,9201 | 0,9195 | 0,9132 |
+| VGG16-128 | 0,9391 | 0,9398 | 0,9488 |
+| ResNet18-256 | 0,9343 | 0,9346 | 0,9426 |
+| VGG16-256 | 0,9562 | 0,9562 | 0,9570 |
+| YOLO26n-cls-256 (bônus) | 0,9800 | 0,9800 | 0,9895 |
+
+Arquivos: `resultados/previsoes_teste.csv`, `resultados/teste/` (`resumo_teste.csv`, `erros_modelo_referencia.csv`), `resultados/yolo/yolo_cls_256_teste_*`, `*_teste_cm.csv` e `*_teste.csv` em `matrizes_confusao/` e `metricas_por_classe/`, e figuras em `resultados/figuras/teste/`. Os scripts (`src/avaliar_teste.py`, `src/avaliar_yolo_teste.py`) recusam rodar de novo.
 
 ---
 
@@ -52,7 +68,7 @@ Resultados (detalhes e as tabelas de cada bloco de 8 treinos em `docs/CNN.md`, s
 
 ## 3. Outras pendências do projeto
 
-- **As seis execuções finais estão decididas** (decisão do grupo, tomada só com a validação): **MLP-A-128 e MLP-B-128** com aumento leve e hiperparâmetros do Optuna; **CNN A = ResNet18 e CNN B = VGG16** (sem atenção), com aumento leve e hiperparâmetros iniciais (lr 1e-4, weight decay 1e-4, lote 64), em 128 e em 256. Por quê: o PDF exige manter lr, otimizador, semente e parada ao passar de 128 para 256, e os valores do Optuna das CNNs mudam entre as resoluções; com os iniciais a resolução melhora as duas CNNs (ResNet18 0,9132 → 0,9426; VGG16 0,9488 → 0,9570). **Falta:** retreinar as seis com os nomes finais (os treinos preliminares com essa receita reproduzem os mesmos resultados na mesma A100) e **avaliar no teste, uma única vez**. As seções 1, 7 e 8 do `README.md` explicam a escolha.
+- **As seis execuções finais estão decididas** (decisão do grupo, tomada só com a validação): **MLP-A-128 e MLP-B-128** com aumento leve e hiperparâmetros do Optuna; **CNN A = ResNet18 e CNN B = VGG16** (sem atenção), com aumento leve e hiperparâmetros iniciais (lr 1e-4, weight decay 1e-4, lote 64), em 128 e em 256. Por quê: o PDF exige manter lr, otimizador, semente e parada ao passar de 128 para 256, e os valores do Optuna das CNNs mudam entre as resoluções; com os iniciais a resolução melhora as duas CNNs (ResNet18 0,9132 → 0,9426; VGG16 0,9488 → 0,9570). **Feito:** as seis foram avaliadas no **teste, uma única vez** (`src/avaliar_teste.py`), com os checkpoints dos treinos que já usam essa receita (não foram retreinados com nomes novos). Resultado: F1 macro de teste MLP-A 0,678, MLP-B 0,662, ResNet18-128 0,920, VGG16-128 0,940, ResNet18-256 0,935, VGG16-256 0,956. O YOLO (bônus) também foi ao teste: 0,980. Detalhes na seção 7.5 e 13.1 do `README.md`.
 - **Artigo** (`docs/artigo.pdf`) e **slides do pitch** (`docs/pitch.pdf`): não feitos. O **documento do acompanhamento** (PDF vertical A4, 14 páginas) está pronto em `docs/acompanhamento.pdf`, gerado por `python src/gerar_acompanhamento.py`.
 - **Armazenamento externo dos modelos** com link de download (o PDF permite). Os checkpoints (5,5 GB dos 112 treinos de CNN e 1,2 GB das MLPs) estão só na pasta local `modelos/`, que não vai para o git. O `best.pt` do YOLO (3 MB) está no repositório.
 - **Corrigir as quase-duplicatas** entre partições, se o grupo quiser: exigiria refazer as partições e retreinar tudo.

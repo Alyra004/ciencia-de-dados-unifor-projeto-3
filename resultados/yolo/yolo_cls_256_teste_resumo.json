@@ -1,0 +1,8 @@
+{
+  "nome_execucao": "YOLO26n-cls-256_bonus",
+  "n_imagens_teste": 1051,
+  "f1_macro_teste": 0.98,
+  "acuracia_teste": 0.98,
+  "dispositivo": "cpu",
+  "torch": "2.15.0+cpu"
+}

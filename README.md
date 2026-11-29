@@ -4,7 +4,7 @@
 Dataset **NWPU-RESISC45** (10 classes, 7.000 imagens), todos os modelos escritos **do zero em PyTorch** (sem pré-treinamento, exceto o bônus YOLO) e treinados na **mesma GPU A100** do Google Colab.
 
 > **Projeto aplicado, Unidade III — Ciência de Dados (Unifor).** Autores: João Igor Vidal de Andrade, Raquel Albuquerque Quirino, Amanda Lira e Sofya Oliveira. Repositório: <https://github.com/Alyra004/ciencia-de-dados-unifor-projeto-3>.
-> **Todos os números deste documento são da VALIDAÇÃO.** O conjunto de **teste ainda não foi usado** em nenhum treino, escolha ou gráfico; ele será avaliado **uma única vez**, nas seis execuções finais, depois de congelar as escolhas.
+> **Os números das seções 2 a 6 e 8 a 12 são da VALIDAÇÃO.** O **conjunto de teste foi avaliado uma única vez**, nas seis execuções finais e no bônus YOLO, depois de congelar as escolhas: os resultados estão na **seção 1 (tabela de teste), na seção 7.5 e na seção 13**. Nenhum treino, escolha ou gráfico anterior usou o teste.
 
 ![Panorama dos resultados](resultados/figuras/resumo/resumo_9_panorama.png)
 
@@ -44,6 +44,18 @@ Dataset **NWPU-RESISC45** (10 classes, 7.000 imagens), todos os modelos escritos
 | Atenção (SE/CBAM) ajuda? | **Não de forma consistente**: nas ResNets o efeito médio é de +0,8 a +1,2 ponto (instável, de −4,7 a +5,4); nas VGGs é de +0,1 a −1,3 ponto (seção 10) |
 | Otimizar hiperparâmetros (Optuna) ajuda? | **Nas MLPs sim** (+3,4 e +9,8 pontos). **Nas CNNs não** (de −0,7 a +0,3 ponto), porque os valores iniciais já eram bons (seção 8). Como chegamos nas configurações das MLPs: seção 7.4 |
 
+**Resultado no TESTE (avaliado uma única vez, detalhes na seção 7.5):**
+
+| Execução | Acurácia | F1 macro (teste) | F1 macro (validação) |
+|---|---|---|---|
+| MLP-A-128 | 0,6832 | **0,6779** | 0,6818 |
+| MLP-B-128 | 0,6689 | **0,6616** | 0,7000 |
+| ResNet18-128 (CNN A) | 0,9201 | **0,9195** | 0,9132 |
+| VGG16-128 (CNN B) | 0,9391 | **0,9398** | 0,9488 |
+| ResNet18-256 (CNN A) | 0,9343 | **0,9346** | 0,9426 |
+| VGG16-256 (CNN B) | 0,9562 | **0,9562** | 0,9570 |
+| *YOLO26n-cls-256 (bônus, pré-treinado)* | *0,9800* | *0,9800* | *0,9895* |
+
 **As seis execuções finais (decididas pelo grupo):**
 
 | # | Execução | Receita |
@@ -62,7 +74,7 @@ Dataset **NWPU-RESISC45** (10 classes, 7.000 imagens), todos os modelos escritos
 - **Mesma receita nas duas resoluções (aumento leve + hiperparâmetros iniciais):** o PDF exige manter lr, semente, otimizador e parada ao passar de 128 para 256, para isolar o efeito da resolução. Os valores do Optuna foram buscados **por resolução** e saíram diferentes em 128 e 256, então não servem para esta comparação. Com os valores iniciais, a resolução melhora as duas CNNs de forma clara.
 - **MLPs com Optuna:** só existem em 128, então não há conflito de resolução, e a busca ajudou muito (+3,4 e +9,8 pontos).
 
-> **Estado:** os números das seis execuções abaixo vêm dos treinos preliminares feitos com **exatamente essa receita** (mesmo código, semente 42 e A100; os treinos se repetem com os mesmos resultados na mesma GPU). Falta o retreino final com os nomes finais e a **avaliação única no teste** (seção 16).
+> **Estado:** as seis execuções são os checkpoints dos treinos feitos com **exatamente essa receita** (mesmo código, semente 42 e A100; os treinos se repetem com os mesmos resultados na mesma GPU). Eles já foram **avaliados no teste, uma única vez** (seção 7.5). Não foram retreinados com nomes novos.
 
 ---
 
@@ -465,6 +477,86 @@ O **weight decay** e o **lr** foram o que mais mexeu no resultado; o dropout só
 
 Mais detalhes (curvas, sobreajuste e comparação Mac × A100): [`docs/MLP.md`](docs/MLP.md).
 
+### 7.5 Avaliação final no teste (feita uma única vez)
+
+Depois de congelar as escolhas com a validação, avaliamos as seis execuções finais no **conjunto de teste (1.051 imagens)**, uma única vez, com `src/avaliar_teste.py` (o script recusa rodar de novo se `resultados/teste/resumo_teste.csv` existir). Nada foi reajustado depois de ver esses números.
+
+| Cuidado | Como foi feito |
+|---|---|
+| Quais modelos | os checkpoints das seis execuções finais, treinados do zero na A100 com a receita definida antes (são os treinos preliminares com essa receita; **não foram retreinados com nomes novos**, pois reproduzem os mesmos resultados) |
+| Conferência antes do teste | o mesmo código reproduziu, na **validação**, o F1 macro registrado no treino de cada um dos seis checkpoints (diferença máxima de 0,0010, na ResNet18-128, por causa da CPU) |
+| Dados | as imagens foram baixadas de novo do Kaggle e conferidas por MD5 contra o inventário original: **7.000 de 7.000 idênticas** às usadas no treino |
+| Hardware da avaliação | CPU (poucas previsões diferem da GPU, sem mudar F1 nem acurácia de forma relevante) |
+| Arquivos | `resultados/previsoes_teste.csv`, `resultados/teste/resumo_teste.csv`, `resultados/teste/erros_modelo_referencia.csv`, `resultados/matrizes_confusao/*_teste_cm.csv`, `resultados/metricas_por_classe/*_teste.csv` |
+
+![F1 macro: validação e teste](resultados/figuras/teste/teste_1_validacao_vs_teste.png)
+
+| Execução | Acertos (de 1.051) | Acurácia | F1 macro | Precisão macro | Recall macro | F1 macro na validação | Teste − validação |
+|---|---|---|---|---|---|---|---|
+| **MLP-A-128** | 718 | 0,6832 | **0,6779** | 0,6797 | 0,6833 | 0,6818 | -0,4 pt |
+| **MLP-B-128** | 703 | 0,6689 | **0,6616** | 0,6632 | 0,6691 | 0,7000 | -3,8 pt |
+| **ResNet18-128** | 967 | 0,9201 | **0,9195** | 0,9208 | 0,9201 | 0,9132 | +0,6 pt |
+| **VGG16-128** | 987 | 0,9391 | **0,9398** | 0,9419 | 0,9391 | 0,9488 | -0,9 pt |
+| **ResNet18-256** | 982 | 0,9343 | **0,9346** | 0,9360 | 0,9344 | 0,9426 | -0,8 pt |
+| **VGG16-256** | 1005 | 0,9562 | **0,9562** | 0,9566 | 0,9562 | 0,9570 | -0,1 pt |
+
+**Leitura:**
+
+- **CNN contra MLP no teste:** as CNNs em 128 × 128 (0,920 e 0,940) ficam **24 a 28 pontos** acima das MLPs (0,678 e 0,662).
+- **O teste confirmou a validação nas CNNs:** a diferença fica entre −0,9 e +0,6 ponto, e a **VGG16-256 continua sendo a melhor (F1 macro 0,9562; 46 erros em 1.051)**.
+- **Nas MLPs, a validação foi otimista:** a MLP-B caiu 3,8 pontos (0,700 → 0,662) e passou a ficar **abaixo** da MLP-A (0,678). Ela tinha sido a melhor na validação, o que é o efeito esperado de escolher pela validação. No teste, A e B diferem 1,6 ponto, que não separamos de ruído.
+- **Resolução no teste:** a ResNet18 ganha **+1,5 ponto** (0,9195 → 0,9346) e a VGG16 **+1,6 ponto** (0,9398 → 0,9562). Na validação eram +2,9 e +0,8: a conclusão de que **a resolução ajuda as duas** se mantém, mas qual ganha mais **mudou**, o que mostra o limite de um treino por configuração. O custo não muda (seção 9: 2,3× e 3,7× o tempo total).
+
+**F1 por classe no teste:**
+
+![F1 por classe no teste](resultados/figuras/teste/teste_2_f1_por_classe.png)
+
+| Classe | MLP-A-128 | MLP-B-128 | ResNet18-128 | VGG16-128 | ResNet18-256 | VGG16-256 |
+|---|---|---|---|---|---|---|
+| `airport` | 0,518 | 0,495 | 0,845 | 0,906 | 0,904 | 0,940 |
+| `beach` | 0,819 | 0,820 | 0,958 | 0,961 | 0,948 | 0,949 |
+| `circular_farmland` | 0,679 | 0,711 | 0,967 | 0,966 | 0,956 | 0,976 |
+| `dense_residential` | 0,682 | 0,639 | 0,956 | 0,966 | 0,962 | 0,986 |
+| `desert` | 0,899 | 0,898 | 0,898 | 0,942 | 0,942 | 0,937 |
+| `forest` | 0,858 | 0,829 | 0,967 | 0,967 | 0,981 | 0,971 |
+| `harbor` | 0,684 | 0,639 | 0,976 | 0,967 | 0,962 | 0,981 |
+| `mountain` | 0,421 | 0,393 | 0,823 | 0,872 | 0,831 | 0,917 |
+| `river` | 0,655 | 0,657 | 0,870 | 0,886 | 0,889 | 0,915 |
+| `storage_tank` | 0,563 | 0,534 | 0,934 | 0,966 | 0,972 | 0,991 |
+
+**Classes confundidas no teste:**
+
+| Execução | Maiores confusões no teste (real → prevista, nº de imagens) |
+|---|---|
+| **MLP-A-128** | `airport`→`storage_tank` (19) · `storage_tank`→`airport` (18) · `mountain`→`river` (16) |
+| **MLP-B-128** | `airport`→`storage_tank` (25) · `storage_tank`→`airport` (18) · `mountain`→`forest` (18) |
+| **ResNet18-128** | `mountain`→`desert` (9) · `mountain`→`river` (7) · `storage_tank`→`airport` (6) |
+| **VGG16-128** | `mountain`→`river` (5) · `river`→`mountain` (4) · `circular_farmland`→`mountain` (4) |
+| **ResNet18-256** | `mountain`→`river` (8) · `desert`→`mountain` (5) · `airport`→`river` (5) |
+| **VGG16-256** | `mountain`→`desert` (4) · `river`→`forest` (3) · `mountain`→`beach` (3) |
+
+`mountain` é a classe mais difícil para quase todos os modelos (F1 de 0,82 a 0,92 nas CNNs), seguida de `river` e `airport`, e as MLPs confundem `airport` × `storage_tank` com 18 a 25 imagens. É o mesmo padrão da validação (seção 11).
+
+**Erros do modelo de maior F1 de validação (VGG16-256):** 46 de 1.051 imagens (4,4%). Os seis de maior confiança estão abaixo, com classe real, prevista e confiança.
+
+![Seis erros da VGG16-256 no teste](resultados/figuras/teste/teste_3_erros_modelo_referencia.png)
+
+Pelas imagens, vários erros parecem **ambíguos até para uma pessoa**: o terceiro erro (real `forest`, prevista `harbor`) mostra água com barcos ao lado de uma área de mata, e o segundo (real `harbor`, prevista `beach`) mostra um píer com barcos pequenos ao lado de uma faixa de terra. O primeiro (real `airport`, prevista `circular_farmland`) é um aeroporto com pistas e áreas curvas. Isso é uma leitura visual nossa, sem checar o rótulo original de cada imagem.
+
+Matrizes de confusão de cada execução no teste (contagens e normalizada pela classe real):
+
+| MLP-A-128 | MLP-B-128 |
+|---|---|
+| ![](resultados/figuras/teste/matrizes/MLP-A-128_aug_opt_preliminar_teste_confusao.png) | ![](resultados/figuras/teste/matrizes/MLP-B-128_aug_opt_preliminar_teste_confusao.png) |
+
+| ResNet18-128 | VGG16-128 |
+|---|---|
+| ![](resultados/figuras/teste/matrizes/ResNet18-128_preliminar_teste_confusao.png) | ![](resultados/figuras/teste/matrizes/VGG16-128_preliminar_teste_confusao.png) |
+
+| ResNet18-256 | VGG16-256 |
+|---|---|
+| ![](resultados/figuras/teste/matrizes/ResNet18-256_preliminar_teste_confusao.png) | ![](resultados/figuras/teste/matrizes/VGG16-256_preliminar_teste_confusao.png) |
+
 ---
 
 ## 8. Com e sem otimização
@@ -585,7 +677,7 @@ Para não depender de um único cenário, comparamos cada variante com a base em
 - A hipótese que levantamos antes do treino (praia × rio e deserto × montanha) se confirmou **em parte**: `desert` → `mountain` aparece nas matrizes; `beach` × `river` quase não (no máximo 2 imagens por modelo).
 - **Generalização:** não testamos outras regiões, sensores, estações do ano ou ângulos de captura; os resultados descrevem só estas partições do RESISC45 e **não garantem** o mesmo desempenho fora delas.
 
-> A análise de **erros de teste** (até seis imagens do modelo de maior F1 de validação, com classe real, prevista e confiança) será feita junto com a avaliação única no teste.
+> A análise de **erros de teste** (seis imagens do modelo de maior F1 de validação, com classe real, prevista e confiança) está na seção 7.5.
 
 ---
 
@@ -648,6 +740,26 @@ O PDF permite pré-treinamento **apenas no bônus**. Ajustamos o **YOLO26n-cls**
 
 O YOLO ganha em desempenho **e** custo, mas a comparação **não isola a arquitetura**: ele leva pré-treinamento, otimizador e aumento diferentes dos nossos. Detalhes em [`docs/YOLO.md`](docs/YOLO.md).
 
+### 13.1 Bônus no teste: YOLO contra a CNN obrigatória de maior F1 de validação
+
+O PDF pede comparar o YOLO com a **CNN obrigatória de maior F1 macro de validação**, usando o mesmo teste. Entre as seis execuções finais, essa CNN é a **VGG16-256** (F1 de validação 0,9570). O YOLO foi avaliado no teste uma única vez, com `src/avaliar_yolo_teste.py` (o `best.pt` escolhido pela validação).
+
+| | VGG16-256 (CNN obrigatória, do zero) | YOLO26n-cls-256 (pré-treinado) |
+|---|---|---|
+| **F1 macro no teste** | 0,9562 | **0,9800** (+2,4 pontos) |
+| **Acurácia no teste** | 0,9562 | **0,9800** |
+| Erros no teste (de 1.051) | 46 | **21** |
+| F1 macro na validação | 0,9570 | 0,9895 |
+| Parâmetros | 14.724.042 | 1.543.914 (9,5× menos) |
+| Modelo salvo | 56,23 MB | 3,06 MB (18× menor) |
+| Épocas (checkpoint) | 56 (46) | 34 (24) |
+| Tempo total / por época | 802 s / 14,33 s | 243 s / 7,14 s (3,3× e 2,0× menos) |
+| Pesos iniciais | novos | pré-treinados no ImageNet |
+
+- No teste o YOLO tem **21 erros**, e o principal é `dense_residential` → `harbor` (5 imagens); depois `mountain` → `desert` (3). Os demais pares aparecem no máximo uma vez. A VGG16-256 erra 46, espalhados em muitos pares (`mountain` → `desert` com 4 é o maior).
+- A diferença de 2,4 pontos vem em boa parte do **pré-treinamento**, que as nossas CNNs não têm, além de otimizador, aumento e normalização diferentes. A comparação descreve as condições executadas, não prova que a arquitetura do YOLO é melhor.
+- Arquivos: `resultados/yolo/yolo_cls_256_teste_*.csv` e `yolo_cls_256_teste_resumo.json`.
+
 | | | |
 |---|---|---|
 | ![](resultados/figuras/yolo/yolo_1_matriz_confusao.png) | ![](resultados/figuras/yolo/yolo_2_curvas.png) | ![](resultados/figuras/yolo/yolo_3_f1_por_classe.png) |
@@ -659,7 +771,7 @@ O YOLO ganha em desempenho **e** custo, mas a comparação **não isola a arquit
 | Limitação | O que significa |
 |---|---|
 | **Um treino por configuração** | não medimos desvio entre sementes; diferenças de ≈ 1 ponto são ruído. O desvio mostrado por classe **não** é desvio entre sementes |
-| **Seleção na validação** | as escolhas (receita, checkpoint) usam a validação; o F1 de validação é um pouco otimista. O teste, avaliado uma vez, dirá o quanto |
+| **Seleção na validação** | as escolhas (receita, checkpoint) usam a validação, então o F1 de validação é um pouco otimista. No teste, a MLP-B caiu 3,8 pontos e as CNNs variaram de −0,9 a +0,6 (seção 7.5) |
 | **Quase-duplicatas entre partições** | 5 pares (4 em `beach`, 1 em `mountain`) escaparam do MD5 |
 | **Busca de hiperparâmetros pequena** | 20 e 10 tentativas, com orçamento menor de épocas; só 3 a 4 tentativas concluídas por busca das CNNs |
 | **Optuna das CNNs feito com aumento leve** | os valores foram aplicados sem nova busca às outras receitas (exceto o refeito com forte) |
@@ -689,7 +801,7 @@ O YOLO ganha em desempenho **e** custo, mas a comparação **não isola a arquit
 │   ├── optuna/               # tentativas e melhores hiperparâmetros
 │   ├── yolo/
 │   └── figuras/              # eda/ arquiteturas/ resumo/ mlp/ cnn/ yolo/
-└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf (documento A4)
+└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf (documento A4) · acompanhamento_slides.pdf · README.pdf
 ```
 
 **Versões:** Python 3, `torch 2.14.1+cu130`, `torchvision`, `numpy`, `pandas`, `scikit-learn`, `pillow`, `matplotlib`, `optuna ≥ 3.6`, `ultralytics 8.4.216` (bônus). Lista mínima em `requirements.txt`.
@@ -715,7 +827,7 @@ pip install -r requirements.txt
 7. `python src/avaliar_cnn_validacao.py` e `python src/avaliar_yolo_validacao.py` — matrizes, métricas por classe e previsões.
 8. Gráficos: `python src/graficos_mlp.py`, `graficos_cnn.py`, `graficos_cnn_aumentos.py`, `graficos_yolo.py`, `graficos_arquiteturas.py` e `graficos_resumo.py` (este também gera `resultados/progressao_mlp.csv`).
    Documento do acompanhamento: `python src/gerar_acompanhamento.py` (gera `docs/acompanhamento.pdf`; precisa do Google Chrome).
-9. *(a fazer)* avaliação das seis execuções finais no **teste, uma única vez**.
+9. `python src/avaliar_teste.py` e `python src/avaliar_yolo_teste.py` — avaliação das seis execuções finais e do YOLO no **teste, uma única vez** (os scripts recusam rodar de novo); depois `python src/graficos_teste.py`. Precisam das imagens em `dados/raw/` e de `torch` (CPU basta; o YOLO precisa de `ultralytics`).
 
 **Reprodutibilidade:** semente 42 em tudo, `cudnn.deterministic`; repetir um treino na mesma A100 reproduz F1, acurácia e época do checkpoint. Na A100 do Colab, os 112 treinos de CNN somam cerca de **11,9 horas** de treino e os 12 das MLPs cerca de **10,6 minutos**.
 
@@ -726,12 +838,13 @@ pip install -r requirements.txt
 | Item | Estado |
 |---|---|
 | Dados, partições, análise exploratória e duplicatas | pronto |
-| MLPs (12 treinos), CNNs (112 treinos), Optuna e YOLO | pronto (validação) |
+| MLPs (12 treinos), CNNs (112 treinos), Optuna e YOLO | pronto |
 | Decisão das seis execuções finais | **decidida** (seção 1) |
-| Retreino final com os nomes finais (6 treinos) | a fazer |
-| **Avaliação única no teste** (acurácia, F1 macro, métricas por classe, matrizes, até 6 erros) | a fazer |
+| Retreino com nomes finais | não feito: usamos os checkpoints dos treinos com a receita final (reproduzem os mesmos resultados) |
+| **Avaliação única no teste** (acurácia, F1 macro, métricas por classe, matrizes, 6 erros) | **feita** (seção 7.5) |
 | Artigo (`docs/artigo.pdf`), pitch (`docs/pitch.pdf`) | a fazer |
-| Documento do acompanhamento (PDF, A4) | [`docs/acompanhamento.pdf`](docs/acompanhamento.pdf)  |
+| Acompanhamento (já apresentado) | [`docs/acompanhamento.pdf`](docs/acompanhamento.pdf) (documento, sem o teste, como entregue) e [`docs/acompanhamento_slides.pdf`](docs/acompanhamento_slides.pdf) (slides) |
+| `docs/README.pdf` | versão em PDF do README feita **antes** da avaliação no teste; o `README.md` é a versão atual |
 | Modelos em armazenamento externo com link (checkpoints: 5,5 GB de CNNs e 1,2 GB de MLPs) | a fazer |
 
 Mais detalhes, custos e como retomar o treino: [`docs/PROGRESSO.md`](docs/PROGRESSO.md).
