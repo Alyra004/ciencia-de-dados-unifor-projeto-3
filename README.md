@@ -502,7 +502,7 @@ Depois de congelar as escolhas com a validação, avaliamos as seis execuções 
 
 **Leitura:**
 
-- **CNN contra MLP no teste:** as CNNs em 128 × 128 (0,920 e 0,940) ficam **24 a 28 pontos** acima das MLPs (0,678 e 0,662).
+- **CNN contra MLP no teste:** as CNNs em 128 × 128 (0,919 e 0,940) ficam **24 a 28 pontos** acima das MLPs (0,678 e 0,662).
 - **O teste confirmou a validação nas CNNs:** a diferença fica entre −0,9 e +0,6 ponto, e a **VGG16-256 continua sendo a melhor (F1 macro 0,9562; 46 erros em 1.051)**.
 - **Nas MLPs, a validação foi otimista:** a MLP-B caiu 3,8 pontos (0,700 → 0,662) e passou a ficar **abaixo** da MLP-A (0,678). Ela tinha sido a melhor na validação, o que é o efeito esperado de escolher pela validação. No teste, A e B diferem 1,6 ponto, que não separamos de ruído.
 - **Resolução no teste:** a ResNet18 ganha **+1,5 ponto** (0,9195 → 0,9346) e a VGG16 **+1,6 ponto** (0,9398 → 0,9562). Na validação eram +2,9 e +0,8: a conclusão de que **a resolução ajuda as duas** se mantém, mas qual ganha mais **mudou**, o que mostra o limite de um treino por configuração. O custo não muda (seção 9: 2,3× e 3,7× o tempo total).
@@ -801,7 +801,7 @@ O PDF pede comparar o YOLO com a **CNN obrigatória de maior F1 macro de valida�
 │   ├── optuna/               # tentativas e melhores hiperparâmetros
 │   ├── yolo/
 │   └── figuras/              # eda/ arquiteturas/ resumo/ mlp/ cnn/ yolo/
-└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf (documento A4) · acompanhamento_slides.pdf · README.pdf
+└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf (documento A4) · acompanhamento_slides.pdf · artigo.pdf · README.pdf
 ```
 
 **Versões:** Python 3, `torch 2.14.1+cu130`, `torchvision`, `numpy`, `pandas`, `scikit-learn`, `pillow`, `matplotlib`, `optuna ≥ 3.6`, `ultralytics 8.4.216` (bônus). Lista mínima em `requirements.txt`.
@@ -842,7 +842,8 @@ pip install -r requirements.txt
 | Decisão das seis execuções finais | **decidida** (seção 1) |
 | Retreino com nomes finais | não feito: usamos os checkpoints dos treinos com a receita final (reproduzem os mesmos resultados) |
 | **Avaliação única no teste** (acurácia, F1 macro, métricas por classe, matrizes, 6 erros) | **feita** (seção 7.5) |
-| Artigo (`docs/artigo.pdf`), pitch (`docs/pitch.pdf`) | a fazer |
+| Artigo ABNT (`docs/artigo.pdf`, 10 páginas) | **versão completa gerada** (`python src/graficos_artigo.py` e `python src/gerar_artigo.py`); falta a revisão final do grupo e o envio no AVA |
+| Pitch (`docs/pitch.pdf`) | a fazer |
 | Acompanhamento (já apresentado) | [`docs/acompanhamento.pdf`](docs/acompanhamento.pdf) (documento, sem o teste, como entregue) e [`docs/acompanhamento_slides.pdf`](docs/acompanhamento_slides.pdf) (slides) |
 | `docs/README.pdf` | versão em PDF do README feita **antes** da avaliação no teste; o `README.md` é a versão atual |
 | Modelos em armazenamento externo com link (checkpoints: 5,5 GB de CNNs e 1,2 GB de MLPs) | a fazer |
