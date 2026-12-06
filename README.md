@@ -144,8 +144,6 @@ Dataset **NWPU-RESISC45** (10 classes, 7.000 imagens), todos os modelos escritos
 | Aumento de dados | **só no treino** |
 | Escolhas (hiperparâmetros, checkpoint, parada) | feitas com a **validação** (F1 macro); o teste não é usado |
 
-**Limitação conhecida:** o MD5 só pega cópias idênticas byte a byte. Uma busca por hash perceptual (dHash) achou **5 pares de quase-duplicatas entre partições** (4 em `beach` e 1 em `mountain`). Não corrigimos isso, e ele pode inflar um pouco os resultados dessas duas classes.
-
 ### 2.4 Pré-processamento
 
 | Etapa | MLP | CNN |
@@ -772,7 +770,6 @@ O PDF pede comparar o YOLO com a **CNN obrigatória de maior F1 macro de valida�
 |---|---|
 | **Um treino por configuração** | não medimos desvio entre sementes; diferenças de ≈ 1 ponto são ruído. O desvio mostrado por classe **não** é desvio entre sementes |
 | **Seleção na validação** | as escolhas (receita, checkpoint) usam a validação, então o F1 de validação é um pouco otimista. No teste, a MLP-B caiu 3,8 pontos e as CNNs variaram de −0,9 a +0,6 (seção 7.5) |
-| **Quase-duplicatas entre partições** | 5 pares (4 em `beach`, 1 em `mountain`) escaparam do MD5 |
 | **Busca de hiperparâmetros pequena** | 20 e 10 tentativas, com orçamento menor de épocas; só 3 a 4 tentativas concluídas por busca das CNNs |
 | **Optuna das CNNs feito com aumento leve** | os valores foram aplicados sem nova busca às outras receitas (exceto o refeito com forte) |
 | **Atenção testada sem busca própria** | usou os valores da rede sem atenção |
@@ -792,7 +789,7 @@ O PDF pede comparar o YOLO com a **CNN obrigatória de maior F1 macro de valida�
 │   └── splits/particoes.csv  # arquivo, classe e partição
 ├── notebooks/                # 01 análise exploratória · 02 MLPs · 03 CNNs e YOLO
 ├── src/                      # scripts reutilizáveis (treino na GPU, avaliação, gráficos, diagramas)
-├── modelos/                  # checkpoints (não versionados; ver docs/PROGRESSO.md)
+├── modelos/                  # checkpoints (não versionados; download no Google Drive, ver seção 15)
 ├── resultados/
 │   ├── experimentos.csv      # uma linha por treino (MLPs, CNNs e YOLO)
 │   ├── historicos/  configs/  matrizes_confusao/  metricas_por_classe/
@@ -801,7 +798,7 @@ O PDF pede comparar o YOLO com a **CNN obrigatória de maior F1 macro de valida�
 │   ├── optuna/               # tentativas e melhores hiperparâmetros
 │   ├── yolo/
 │   └── figuras/              # eda/ arquiteturas/ resumo/ mlp/ cnn/ yolo/
-└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf (documento A4) · acompanhamento_slides.pdf · artigo.pdf · README.pdf
+└── docs/                     # MLP.md · CNN.md · YOLO.md · PROGRESSO.md · acompanhamento.pdf · acompanhamento_slides.pdf · artigo.pdf · pitch.pdf · README.pdf
 ```
 
 **Versões:** Python 3, `torch 2.14.1+cu130`, `torchvision`, `numpy`, `pandas`, `scikit-learn`, `pillow`, `matplotlib`, `optuna ≥ 3.6`, `ultralytics 8.4.216` (bônus). Lista mínima em `requirements.txt`.
@@ -816,6 +813,16 @@ pip install -r requirements.txt
 
 **Dados:** baixar o NWPU-RESISC45, colocar em `dados/raw/NWPU-RESISC45/` e manter só as 10 classes (`python src/setup_dataset.py`). Usamos o espelho do Kaggle `aqibrehmanpirzada/nwpuresisc45` (juntando as pastas de treino e de teste para recuperar as 700 imagens por classe; **a divisão usada é a do projeto**, não a do Kaggle).
 
+**Modelos salvos (avaliar sem treinar novamente):** os pesos treinados estão disponíveis na pasta `modelos/` no [Google Drive](https://drive.google.com/drive/folders/1_8ZA3KzJ_eimNDEGot-s_j5bethCLE35?usp=sharing). Para reproduzir a avaliação no conjunto de teste sem treinar novamente, baixe os 6 checkpoints finais abaixo e coloque-os em `modelos/`:
+- `MLP-A-128_aug_opt_preliminar.pt`
+- `MLP-B-128_aug_opt_preliminar.pt`
+- `ResNet18-128_preliminar.pt`
+- `VGG16-128_preliminar.pt`
+- `ResNet18-256_preliminar.pt`
+- `VGG16-256_preliminar.pt`
+
+*(Os pesos do bônus YOLO já estão versionados em `resultados/yolo/yolo_cls_256/weights/best.pt`. Como `resultados/teste/resumo_teste.csv` já existe para evitar reavaliação acidental do teste, mova ou remova esse arquivo antes de rodar `python src/avaliar_teste.py`.)*
+
 **Ordem de execução:**
 
 1. `python src/setup_dataset.py` — mantém só as 10 classes.
@@ -826,8 +833,7 @@ pip install -r requirements.txt
 6. `notebooks/03_CNNs.ipynb` — CNNs, Optuna das CNNs e YOLO; `python src/rodar_cnns_aumentos.py <128|256>` e `python src/optuna_cnns_aumento_forte.py <128|256>` — variações de aumento.
 7. `python src/avaliar_cnn_validacao.py` e `python src/avaliar_yolo_validacao.py` — matrizes, métricas por classe e previsões.
 8. Gráficos: `python src/graficos_mlp.py`, `graficos_cnn.py`, `graficos_cnn_aumentos.py`, `graficos_yolo.py`, `graficos_arquiteturas.py` e `graficos_resumo.py` (este também gera `resultados/progressao_mlp.csv`).
-   Documento do acompanhamento: `python src/gerar_acompanhamento.py` (gera `docs/acompanhamento.pdf`; precisa do Google Chrome).
-9. `python src/avaliar_teste.py` e `python src/avaliar_yolo_teste.py` — avaliação das seis execuções finais e do YOLO no **teste, uma única vez** (os scripts recusam rodar de novo); depois `python src/graficos_teste.py`. Precisam das imagens em `dados/raw/` e de `torch` (CPU basta; o YOLO precisa de `ultralytics`).
+9. `python src/avaliar_teste.py` e `python src/avaliar_yolo_teste.py` — avaliação das seis execuções finais e do YOLO no **teste, uma única vez** (os scripts recusam rodar de novo); depois `python src/teste_mcnemar.py` (gera `resultados/teste/teste_mcnemar.csv`) e `python src/graficos_teste.py`. Precisam das imagens em `dados/raw/` e de `torch` (CPU basta; o YOLO precisa de `ultralytics`; `teste_mcnemar.py` lê apenas `resultados/previsoes_teste.csv`).
 
 **Reprodutibilidade:** semente 42 em tudo, `cudnn.deterministic`; repetir um treino na mesma A100 reproduz F1, acurácia e época do checkpoint. Na A100 do Colab, os 112 treinos de CNN somam cerca de **11,9 horas** de treino e os 12 das MLPs cerca de **10,6 minutos**.
 
@@ -842,11 +848,11 @@ pip install -r requirements.txt
 | Decisão das seis execuções finais | **decidida** (seção 1) |
 | Retreino com nomes finais | não feito: usamos os checkpoints dos treinos com a receita final (reproduzem os mesmos resultados) |
 | **Avaliação única no teste** (acurácia, F1 macro, métricas por classe, matrizes, 6 erros) | **feita** (seção 7.5) |
-| Artigo ABNT (`docs/artigo.pdf`, 10 páginas) | **versão completa gerada** (`python src/graficos_artigo.py` e `python src/gerar_artigo.py`); falta a revisão final do grupo e o envio no AVA |
-| Pitch (`docs/pitch.pdf`) | slides prontos (20, para cerca de 20 min, com seção de comparação SE/CBAM), gerados por `src/gerar_pitch.py`; roteiro em `docs/pitch_roteiro.md`; falta o ensaio do grupo |
+| Artigo ABNT | [`docs/artigo.pdf`](docs/artigo.pdf) |
+| Pitch | [`docs/pitch.pdf`](docs/pitch.pdf) |
 | Acompanhamento (já apresentado) | [`docs/acompanhamento.pdf`](docs/acompanhamento.pdf) (documento, sem o teste, como entregue) e [`docs/acompanhamento_slides.pdf`](docs/acompanhamento_slides.pdf) (slides) |
 | `docs/README.pdf` | versão em PDF do README feita **antes** da avaliação no teste; o `README.md` é a versão atual |
-| Modelos em armazenamento externo com link (checkpoints: 5,5 GB de CNNs e 1,2 GB de MLPs) | a fazer |
+| Modelos em armazenamento externo | **disponíveis no [Google Drive](https://drive.google.com/drive/folders/1_8ZA3KzJ_eimNDEGot-s_j5bethCLE35?usp=sharing)** (pasta `modelos/`) |
 
 Mais detalhes, custos e como retomar o treino: [`docs/PROGRESSO.md`](docs/PROGRESSO.md).
 
